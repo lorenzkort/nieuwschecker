@@ -66,8 +66,6 @@ def parse_article(article: Dict[str, Any]) -> Dict[str, Any]:
             if img_tag and img_tag.get("src"):
                 image_url = img_tag.get("src")
 
-    print(image_url)
-
     return {
         "publish_date": publish_date,
         "title": title,
@@ -80,14 +78,14 @@ def parse_article(article: Dict[str, Any]) -> Dict[str, Any]:
 
 def rss_to_df(feed_url: str) -> pl.DataFrame:
     """Fetch RSS feed, parse articles, and return a Polars DataFrame."""
-    logging.info(f"parsing {feed_url}")
+
     try:
         feed = ingest_rss_to_text(feed_url)
         rows: List[Dict[str, Any]] = []
 
         entries = feed.get("entries") or []
         rows = [parse_article(article) for article in entries]
-
+        logging.info(f"Parsed {feed_url} with {len(rows)} articles")
         return pl.DataFrame(rows)
     except Exception as e:
         logging.warning(f'Could not ingest RSS-feed from "{feed_url}": {e}')
@@ -100,9 +98,8 @@ def rss_feeds_latest() -> pl.DataFrame:
     from utils.utils import DEFAULT_RSS_URLS
 
     dfs = [rss_to_df(url) for url in DEFAULT_RSS_URLS or []]
-    debug_dfs = [(url, len(df)) for url, df in zip(DEFAULT_RSS_URLS, dfs)]
-    print(debug_dfs)
-    combined_df = pl.concat(dfs).unique(subset=["link"], keep="first")
+    non_empty_dfs = [df for df in dfs if not df.is_empty()]
+    combined_df = pl.concat(non_empty_dfs).unique(subset=["link"], keep="first")
 
     # Add ingestion timestamp
     combined_df = combined_df.with_columns(
