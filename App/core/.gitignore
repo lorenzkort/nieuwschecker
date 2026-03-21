@@ -39,6 +39,7 @@ history
 logs
 schedules/
 storage
+cache/
 
 # Data
 data/*

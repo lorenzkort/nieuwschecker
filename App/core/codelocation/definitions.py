@@ -19,17 +19,13 @@ parent_dir = codelocation_root.parent
 if str(parent_dir) not in sys.path:
     sys.path.insert(0, str(parent_dir))
 
-# Get the parent directory of DAGSTER_HOME and add /data
-data_dir = codelocation_root.parent / "data"
-os.environ["DATA_DIR"] = str(data_dir)
-
 # Load Code Environment variable
 code_env = os.environ.get("code_env")
 
 # Entrypoint to Dagster
 defs = dg.Definitions.merge(
     dg.Definitions(
-        resources={"io_manager": PolarsParquetIOManager(base_dir=str(data_dir))},
+        resources={"io_manager": PolarsParquetIOManager(base_dir=str(os.environ.get("DATA_DIR")))},
         sensors=[slack_on_run_failure],
     ),
     dg.load_from_defs_folder(project_root=codelocation_root),

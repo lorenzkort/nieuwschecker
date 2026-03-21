@@ -5,14 +5,13 @@ import dagster as dg
 import polars as pl
 import spacy
 from sentence_transformers import SentenceTransformer
-from utils.utils import DATA_DIR
 
 logging = dg.get_dagster_logger()
 
 # Load once at module level
 nlp = spacy.load("nl_core_news_lg")
 embedder = SentenceTransformer(
-    "paraphrase-multilingual-MiniLM-L12-v2", cache_folder=str(DATA_DIR / "cache")
+    "paraphrase-multilingual-MiniLM-L12-v2", cache_folder="cache"
 )
 
 
