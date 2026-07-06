@@ -1,14 +1,20 @@
 storage:
   postgres:
     postgres_db:
-      username: dagster
-      password: dagster # pragma: allowlist secret
-      hostname: localhost
-      db_name: dagster
-      port: 5330
+      hostname: {"env": "DAGSTER_HOST"}
+      db_name: {"env": "DAGSTER_DATABASE"}
+      username: {"env": "DAGSTER_USER"}
+      password: {"env": "DAGSTER_PASSWORD"}
+      port: {"env": "DAGSTER_PORT"}
+
+telemetry:
+  enabled: false
 
 run_coordinator:
   module: dagster.core.run_coordinator
   class: QueuedRunCoordinator
   config:
     max_concurrent_runs: 10
+
+nux:
+  enabled: false

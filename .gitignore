@@ -1,2 +1,6 @@
 .telemetry/
 .mypy_cache/
+
+dg
+os
+sys

@@ -3,8 +3,8 @@ services:
   dagster_postgres:
     image: postgres:17
     environment:
-      POSTGRES_USER: ${DAGSTER_POSTGRES_USER}
-      POSTGRES_PASSWORD: ${DAGSTER_POSTGRES_PASSWORD}
+      POSTGRES_USER: dagster
+      POSTGRES_PASSWORD: dagster
       POSTGRES_DB: dagster
     command: -p 5330
     volumes:
@@ -12,32 +12,131 @@ services:
     networks:
       - dagster_network
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U dagster -d dagster']
+      test: ['CMD-SHELL', 'pg_isready -U dagster -d dagster -p 5330']
       interval: 10s
       timeout: 8s
       retries: 5
     ports:
       - "5330:5330"
+
+     # Dagster Webserver
+  dagster_webserver:
+    build:
+      context: .
+      dockerfile: ./dagster.Dockerfile
+    entrypoint:
+      - dagster-webserver
+      - -h
+      - "0.0.0.0"
+      - -p
+      - "3000"
+      - -w
+      - /opt/dagster/app/workspace.yaml
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./workspace_prod.yaml:/opt/dagster/app/workspace.yaml
+      - ./dagster_prod.yaml:/opt/dagster/app/dagster.yaml
+      - ./codelocation/defs/dbt/profiles_prod.yml:/opt/dagster/app/codelocation/defs/dbt/profiles.yml
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      DAGSTER_HOME: /opt/dagster/app
+      DAGSTER_POSTGRES_HOST: dagster_postgres
+      DAGSTER_POSTGRES_PORT: 5330
+      DAGSTER_POSTGRES_USER: "dagster"
+      DAGSTER_POSTGRES_PASSWORD: "dagster"
+      DAGSTER_POSTGRES_DB: "dagster"
+    networks:
+      - dagster_network
+    depends_on:
+      - dagster_postgres
+      - code_location
+
+  # Dagster Daemon
+  dagster_daemon:
+    build:
+      context: .
+      dockerfile: ./dagster.Dockerfile
+    entrypoint:
+      - dagster-webserver
+      - -h
+      - "0.0.0.0"
+      - -p
+      - "3000"
+      - -w
+      - /opt/dagster/app/workspace.yaml
+    restart: on-failure
+    volumes:
+      - ./workspace_prod.yaml:/opt/dagster/app/workspace.yaml
+      - ./dagster_prod.yaml:/opt/dagster/app/dagster.yaml
+      - ./codelocation/defs/dbt/profiles_prod.yml:/opt/dagster/app/codelocation/defs/dbt/profiles.yml
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      DAGSTER_HOME: /opt/dagster/app/
+      DAGSTER_POSTGRES_HOST: dagster_postgres
+      DAGSTER_POSTGRES_PORT: 5330
+      DAGSTER_POSTGRES_USER: "dagster"
+      DAGSTER_POSTGRES_PASSWORD: "dagster"
+      DAGSTER_POSTGRES_DB: "dagster"
+    networks:
+      - dagster_network
+    depends_on:
+      - dagster_postgres
+      - code_location
+    env_file:
+      - .env
       
-  # storage_postgres:
-  #   image: postgres:17
-  #   environment:
-  #     POSTGRES_USER: storage
-  #     POSTGRES_PASSWORD: storage # pragma: allowlist secret
-  #     POSTGRES_DB: storage
-  #   command: -p 5440
-  #   volumes:
-  #     - ./app/core/storage-postgres/data:/var/lib/postgresql/data
-  #   networks:
-  #     - dagster_network
-  #   healthcheck:
-  #     test: ['CMD-SHELL', 'pg_isready -U dagster -d dagster']
-  #     interval: 10s
-  #     timeout: 8s
-  #     retries: 5
-  #   ports:
-  #     - "5440:5440"
-      
+  storage_postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: storage
+      POSTGRES_PASSWORD: storage # pragma: allowlist secret
+      POSTGRES_DB: storage
+    command: -p 5434
+    volumes:
+      - ./storage-postgres/data:/var/lib/postgresql/data
+    networks:
+      - dagster_network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U storage -d storage -p 5434']
+      interval: 10s
+      timeout: 8s
+      retries: 5
+    ports:
+      - "5434:5434"
+
+  
+  # Code location server
+  code_location:
+    build:
+      context: .
+      dockerfile: ./code_location.Dockerfile
+    image: code_location:latest
+    environment:
+      DAGSTER_CURRENT_IMAGE: "code_location:latest"
+      DAGSTER_POSTGRES_HOST: dagster_postgres
+      DAGSTER_POSTGRES_PORT: 5330
+      DAGSTER_POSTGRES_USER: "dagster"
+      DAGSTER_POSTGRES_PASSWORD: "dagster"
+      DAGSTER_POSTGRES_DB: "dagster"
+      DAGSTER_PORT: 4000
+    networks:
+      - dagster_network
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+    volumes:
+      - ./workspace_prod.yaml:/opt/dagster/app/workspace.yaml
+      - ./dagster_prod.yaml:/opt/dagster/app/dagster.yaml
+      - ./codelocation/defs/dbt/profiles_prod.yml:/opt/dagster/app/codelocation/defs/dbt/profiles.yml
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "dagster", "api", "grpc-health-check", "-p", "4000"]
+      interval: 10s
+      timeout: 8s
+      retries: 5
+
 volumes:
   dagster-postgres:
   storage-postgres:

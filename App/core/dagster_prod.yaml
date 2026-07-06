@@ -1,0 +1,43 @@
+storage:
+  postgres:
+    postgres_db:
+      hostname: dagster_postgres
+      db_name: dagster
+      username: dagster
+      password: dagster
+      port: 5330
+
+telemetry:
+  enabled: false
+
+run_coordinator:
+  module: dagster.core.run_coordinator
+  class: QueuedRunCoordinator
+
+run_launcher:
+  module: dagster_docker
+  class: DockerRunLauncher
+  config:
+    image: code_location:latest
+    env_vars:
+      - DAGSTER_POSTGRES_USER
+      - DAGSTER_POSTGRES_PASSWORD
+      - APP_POSTGRES_USER
+      - APP_POSTGRES_PASSWORD
+      - DAGSTER_HOME
+      - DATA_DIR
+      - CLAUDE_API_KEY
+      - SLACK_BOT_TOKEN
+      - FTP_HOST
+      - FTP_UN
+      - FTP_PW
+      - FTP_PORT
+      - CLOUDFLARE_SITE_TOKEN
+      - HF_TOKEN
+
+    network: dagster_network
+    container_kwargs:
+      auto_remove: true
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
+        - /tmp/io_manager_storage:/tmp/io_manager_storage

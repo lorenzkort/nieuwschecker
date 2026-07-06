@@ -3,8 +3,8 @@ import os
 import dagster as dg
 import polars as pl
 from polars import DataFrame
-from utils.ftp_manager import StratoUploader
-from utils.utils import DATA_DIR
+from defs.utils.ftp_manager import StratoUploader
+from defs.utils.utils import DATA_DIR
 
 logging = dg.get_dagster_logger()
 

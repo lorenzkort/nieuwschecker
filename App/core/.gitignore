@@ -20,9 +20,6 @@ __pycache__
 env/
 var/
 
-# Pixi
-.pixi
-
 # Secret files
 .env
 
@@ -47,4 +44,4 @@ data/*
 
 # postgres
 dagster-postgres/
-app_postgres/
+storage-postgres/

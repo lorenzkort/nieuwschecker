@@ -1,0 +1,6 @@
+# workspace_prod.yaml
+load_from:
+  - grpc_server:
+      host: code_location
+      port: 4000
+      location_name: production_location
