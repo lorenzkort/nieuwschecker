@@ -3,7 +3,7 @@ name = "nieuwschecker"
 version = "0.1.0"
 description = "Dutch news OSINT/monitoring pipeline"
 authors = [{ name = "Lorenz Kort", email = "lorenz.kort@gmail.com" }]
-requires-python = ">=3.12"
+requires-python = ">=3.13, <3.14"
 dependencies = [
     "trafilatura",
     "newspaper3k",
@@ -34,8 +34,9 @@ dependencies = [
     "pyreadstat",
     "paramiko",
     "typer",
-    "ipykernel>=7.3.0",
+    "ipykernel",
     "nl-core-news-lg",
+    "certifi>=2026.6.17",
 ]
 
 [dependency-groups]
@@ -44,7 +45,7 @@ dev = [
     "pre-commit",
     "detect-secrets",
     "ipykernel",
-    "dagster-dg-cli[local]",
+    "dagster-dg-cli",
     "dagster-webserver",
     
 ]

@@ -1,48 +1,81 @@
 import json
 import os
-
+from dotenv import load_dotenv
 import anthropic
+
+load_dotenv('/home/lorenzkort/LocalCode/nieuwschecker/App/core/.env')
 
 client = anthropic.Anthropic(api_key=os.environ.get("CLAUDE_API_KEY"))
 
+system_prompt = "/home/lorenzkort/LocalCode/nieuwschecker/App/core/analysis/article_fact_check/fact_checking_sys_prompt_EN.md"
+
+prompt = """Check this article for bias and provide a detailed analysis of any potential bias present in the text"""
+
+article_text = """
+
+Over the past 24 hours, on July 10, 261 clashes were reported between the Ukrainian Defense Forces and Russian invaders on the front lines.
+According to Ukrinform, this information is included in a Telegram report from the General Staff of the Armed Forces of Ukraine regarding the situation as of 8:00 a.m. on July 11.
+
+The enemy carried out 105 airstrikes, dropping 291 guided bombs. In addition, the Russians deployed 7,360 kamikaze drones and carried out 2,822 artillery strikes, including 106 from multiple launch rocket systems.
+
+The Defense Forces’ Air Force struck two areas where Russian forces were concentrated.
+
+In the Northern Slobozhanshchyna and Kursk sectors, the invaders carried out two airstrikes, dropping five guided bombs, and conducted 47 shelling attacks, including three using MLRS.
+
+In the Southern Slobozhanshchyna sector, the enemy attacked 12 times in the areas of Starytsia, Lyman, Kozacha Lopan, and toward Novovasylivka, Bilyi Kolodiaz, Izbytske, and Zarubynka.
+
+In the Kupiansk sector, no Russian offensive actions were observed.
+
+In the Lyman sector, Russian forces attempted to breach the defenses 23 times, attacking in the areas of Drobysheve, Ridkodub, and toward Chervonyi Stav, Borova, Lyman, Ozernyi, Dibrova, and Stavky.
+
+In the Sloviansk sector, the enemy launched 29 assaults toward Kryva Luka, Rai-Oleksandrivka, Mykolaivka, and in the areas of Riznykivka and Zakitne.
+
+In the Kramatorsk sector, Russian invaders carried out six attacks in the areas of Fedorivka Druha and toward Vasiutynske, Nykonorivka, and Tykhonivka.
+
+In the Kostiantynivka sector, the enemy carried out 20 attacks in the areas of Kostiantynivka, Illinivka, Ivanopillia, Stepanivka, and Rusyn Yar.
+
+In the Pokrovsk sector, the Defense Forces repelled 38 assaults by Russian troops in the areas of Toretske, Novomykolaivka, Novooleksandrivka, Hryshyne, Vasylivka, Kotlyne, Udachne, Molodetske, Sofiivka, and toward Vilne, Kucheriv Yar, Nove Shakhove, Matiasheve, Myrne, Novopavlivka, Shevchenko, and Serhiivka.
+
+In the Oleksandrivka sector, the enemy launched two attacks in the Ternove area.
+
+On the Huliaipole sector, Russian invaders carried out 18 attacks toward Olenokostiantynivka, Staroukrainka, Huliaipole, Sviatopetrivka, Kosivtseve, Vozdvyzhivka, Tsvitkove, Verkhnia Tersa, and in the Dobropillia area.
+
+In the Orikhiv sector, the enemy launched a single assault toward Shcherbaky.
+
+In the Prydniprovske sector, Russian forces did not conduct any offensive operations.
+
+Read also: Nighttime attack on Kyiv: Injury toll climbs to 10
+In the Volyn and Polissia sectors, no signs of the Russian army forming offensive groups were detected.
+
+As reported by Ukrinform, the total combat losses of Russian troops since the start of the full-scale invasion of Ukraine, from February 24, 2022, to July 11, 2026, amount to approximately 1,417,770 personnel.
+
+"""
+
 # Create a message with a system prompt
 message = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=1024,
+    model="claude-sonnet-5",
+    max_tokens=4096 * 2,
     system=open(
-        "/Users/lorenzkort/Documents/LocalCode/news-data/app/core/analysis/article_bias/fact_checking_sys_prompt_NL.md",
+        system_prompt,
         "r",
     ).read(),
     messages=[
         {
             "role": "user",
-            "content": """Feitencontrole uitvoeren: De voormalige kroonprins van Iran heeft vanuit ballingschap in de Verenigde Staten demonstranten opgeroepen om "stadscentra in te nemen" en tot een nationale staking. Volgens een mensenrechtengroep zijn al 65 Iraniërs omgekomen tijdens de protestgolf.
-"Ons doel is niet langer alleen maar de straat op te gaan; het doel is ons voor te bereiden om stadscentra te veroveren en te behouden", schreef Reza Pahlavi op X. Hij is de zoon van de laatste Iraanse sjah en was tot de Islamitische Revolutie in 1979 de beoogde troonopvolger.
-
-Een deel van de demonstranten rekent op de terugkeer van Pahlavi en ziet hem als beter alternatief voor het geestelijke leiderschap onder ayatollah Khamenei. De oppositieleider had ook de voorbije dagen al online opgeroepen tot demonstraties.
-
-Volgens Iran-expert Damon Golriz van het Haags Instituut GeopolitiekNu associëren veel Iraniërs Pahlavi met "een nostalgie naar een verleden waarin het beter ging in Iran, en ook de relaties met de VS en Israël goed waren". Het draagvlak voor Pahlavi is de laatste tijd groter geworden, stelt Golriz.
-
-De protesten in Iran duren inmiddels al twee weken en zijn de laatste dagen in intensiteit toegenomen. Het regime in Teheran dreigde "opruiende en onruststokende elementen" zwaar te straffen, waarmee verwezen werd naar de demonstranten.
-
-Al 65 Iraniërs omgekomen tijdens protestgolf
-Donderdag werd het internet in grote delen van Iran uitgeschakeld. Mogelijk was dat een reactie op de oproepen van Pahlavi. In het verleden gingen die onderbrekingen van het internet gepaard met hard optreden van het regime tegen demonstranten.
-
-Volgens de Iraanse mensenrechtengroep HRANA zijn al 65 Iraniërs omgekomen tijdens de protestgolf. Het zou gaan om vijftig burgers en vijftien leden van de veiligheidsdiensten. Volgens de Noorse rechtengroep Hengaw zijn inmiddels 2.500 mensen gearresteerd.
-
-Ook de Amerikaanse president Donald Trump bemoeide zich met de demonstraties in Iran. Hij dreigde met een Amerikaanse tussenkomst als het regime zich op burgers zou richten. "Je kunt maar beter niet beginnen met schieten, want dan beginnen wij ook te schieten", zei hij vrijdag tegen verslaggevers in het Witte Huis.""",
+            "content": article_text,
         }
     ],
 )
 
 # Extract the text content
-response_text = message.content[0].text
-print(response_text)
+for block in message.content:
+    if block.type == "text":
+        print(block.text)
 
-# Parse the JSON response
-try:
-    json_response = json.loads(response_text)
-    print(json.dumps(json_response, indent=2))
-except json.JSONDecodeError as e:
-    print(f"Failed to parse JSON: {e}")
-    print(f"Raw response: {response_text}")
+# # Parse the JSON response
+# try:
+#     json_response = json.loads(response_text)
+#     print(json.dumps(json_response, indent=2))
+# except json.JSONDecodeError as e:
+#     print(f"Failed to parse JSON: {e}")
+#     print(f"Raw response: {response_text}")
